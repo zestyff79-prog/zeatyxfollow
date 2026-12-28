@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zesty · Craftland BD UDP</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06070f;--panel:#0e1020;--panel2:#12152a;--border:#252845;
+  --purple:#8b5cf6;--blue:#38bdf8;--green:#4ade80;--red:#fb7185;
+  --amber:#fbbf24;--muted:#7c80a0;--white:#f1f0ff;--cyan:#22d3ee;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--white);
+  font-family:Inter,system-ui,sans-serif;min-height:100vh;
+}
+body:before{
+  content:"";position:fixed;inset:-40%;z-index:-2;
+  background:
+    radial-gradient(circle at 15% 20%,#7c3aed33,transparent 32%),
+    radial-gradient(circle at 85% 25%,#0ea5e933,transparent 30%),
+    radial-gradient(circle at 50% 90%,#8b5cf622,transparent 40%);
+  animation:bg 18s ease-in-out infinite alternate;
+}
+@keyframes bg{to{transform:translate(2%,2%) rotate(4deg)}}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.shell{max-width:1480px;margin:0 auto;padding:28px 22px 60px}
+
+/* header */
+.top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;margin-bottom:28px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.logo-mark{
+  width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#7c3aed,#2563eb);
+  box-shadow:0 0 28px #8b5cf655;font-size:22px;
+}
+.brand h1{
+  font-family:Orbitron,sans-serif;font-size:20px;font-weight:800;
+  letter-spacing:1.5px;
+  background:linear-gradient(90deg,#c4b5fd,#38bdf8);-webkit-background-clip:text;
+  color:transparent;background-clip:text;
+}
+.brand p{color:var(--muted);font-size:12px;margin-top:3px}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:999px;font-size:12px;
+  background:var(--panel);border:1px solid var(--border);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.pill.running .dot{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+
+/* stats */
+.stats{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  padding:18px 16px;position:relative;overflow:hidden;transition:.25s;
+}
+.stat:hover{border-color:#8b5cf655;transform:translateY(-2px)}
+.stat .ico{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  margin-bottom:12px;font-size:16px;
+}
+.stat p{color:var(--muted);font-size:11px;letter-spacing:.4px}
+.stat h2{font-family:Orbitron;font-size:26px;margin-top:6px}
+.stat:nth-child(1) .ico{background:#8b5cf622;color:#a78bfa}
+.stat:nth-child(2) .ico{background:#38bdf822;color:#38bdf8}
+.stat:nth-child(3) .ico{background:#4ade8022;color:#4ade80}
+.stat:nth-child(4) .ico{background:#fbbf2422;color:#fbbf24}
+.stat:nth-child(5) .ico{background:#22d3ee22;color:#22d3ee}
+
+/* layout */
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-bottom:16px}
+.panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  padding:20px;backdrop-filter:blur(12px);
+}
+.panel-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px}
+.panel-h h3{font-size:14px;font-weight:700}
+.panel-h p{color:var(--muted);font-size:11px;margin-top:4px}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;letter-spacing:.3px}
+textarea,input[type=text],input[type=number]{
+  width:100%;background:#090b18;border:1px solid #2a2d4a;color:var(--white);
+  border-radius:11px;padding:12px 13px;outline:none;transition:.2s;
+}
+textarea{height:170px;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;color:#a5f3fc}
+textarea:focus,input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b5cf622}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 16px;border-radius:10px;font-size:12px;font-weight:700;transition:.2s;
+  color:#fff;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-purple{background:linear-gradient(100deg,#7c3aed,#4f46e5)}
+.btn-green{background:linear-gradient(100deg,#059669,#16a34a)}
+.btn-red{background:linear-gradient(100deg,#e11d48,#be123c)}
+.btn-ghost{background:#171a30;border:1px solid #3a3d5c;color:#c4c6e0}
+.help{font-size:10px;color:#6b6f90;margin-top:6px}
+.status-big{
+  font-family:Orbitron;font-size:22px;margin:14px 0 4px;color:var(--purple);
+}
+.chip{
+  display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;
+  background:#8b5cf622;color:#c4b5fd;border:1px solid #8b5cf644;margin-left:6px;
+}
+
+/* tables */
+.table-wrap{overflow:auto;max-height:380px;border:1px solid #1f223a;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{
+  position:sticky;top:0;background:#0c0e1c;color:var(--muted);
+  text-align:left;padding:10px 10px;font-weight:600;font-size:11px;
+  border-bottom:1px solid #252845;z-index:1;
+}
+td{padding:9px 10px;border-bottom:1px solid #ffffff08;vertical-align:middle}
+tr:hover td{background:#ffffff05}
+.mono{font-family:"JetBrains Mono",monospace;font-size:11px;color:#a5f3fc}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;
+}
+.b-play{background:#4ade8022;color:#4ade80}
+.b-fin{background:#38bdf822;color:#38bdf8}
+.b-err{background:#fb718522;color:#fb7185}
+.b-start{background:#fbbf2422;color:#fbbf24}
+
+/* logs */
+.logs{
+  height:300px;overflow-y:auto;background:#080a14;border:1px solid #1f223a;
+  border-radius:12px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:11px;
+}
+.log-line{color:#9ca3c8;padding:4px 0;border-bottom:1px solid #ffffff06;word-break:break-all}
+.log-line:first-child{color:#86efac}
+.logs::-webkit-scrollbar{width:5px}
+.logs::-webkit-scrollbar-thumb{background:#514080;border-radius:8px}
+
+.toast{
+  position:fixed;right:22px;bottom:22px;padding:13px 18px;border-radius:12px;
+  background:#1a1d38;border:1px solid #8b5cf6;box-shadow:0 12px 40px #000a;
+  font-size:12px;z-index:50;max-width:min(360px,calc(100vw - 40px));
+  animation:in .25s ease;
+}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.hidden{display:none!important}
+footer{text-align:center;color:#4a4e6e;font-size:11px;margin-top:28px}
+
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .row2{grid-template-columns:1fr}
+  .shell{padding:16px 12px 40px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header class="top">
+  <div class="brand">
+    <div class="logo-mark">⚡</div>
+    <div>
+      <h1>ZESTY · CRAFTLAND BD</h1>
+      <p>UDP mode 53 · 20-map rotate · live counters · no login</p>
+    </div>
+  </div>
+  <div class="pill" id="runPill">
+    <span class="dot"></span>
+    <span id="runLabel">Idle</span>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat"><div class="ico">♟</div><p>ACCOUNTS</p><h2 id="sAccounts">0</h2></div>
+  <div class="stat"><div class="ico">◉</div><p>PLAYING</p><h2 id="sPlaying">0</h2></div>
+  <div class="stat"><div class="ico">✓</div><p>FINISHED</p><h2 id="sFinished">0</h2></div>
+  <div class="stat"><div class="ico">🗺</div><p>MAPS IN POOL</p><h2 id="sPool">20</h2></div>
+  <div class="stat"><div class="ico">⌁</div><p>MAPS TOUCHED</p><h2 id="sTouched">0</h2></div>
+</section>
+
+<div class="grid">
+  <div class="panel">
+    <div class="panel-h">
+      <div>
+        <h3>Accounts</h3>
+        <p>JSON array with uid + password. Upload or paste.</p>
+      </div>
+    </div>
+    <textarea id="accountData" placeholder='[{"uid":"123","password":"pass"}, ...]'></textarea>
+    <div class="actions">
+      <button class="btn btn-purple" onclick="uploadAccounts()">↑ Upload</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('accountFile').click()">Choose file</button>
+      <input type="file" id="accountFile" accept=".json,application/json" hidden onchange="readFile(this)">
+      <button class="btn btn-ghost" onclick="clearAccounts()">Clear</button>
+    </div>
+    <p class="help">Only uid and password are used. Region follows GetLoginData.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h">
+      <div>
+        <h3>Match control</h3>
+        <p>Empty map = rotate all 20 BD IDs per account (no repeats).</p>
+      </div>
+    </div>
+    <label>MAP CODE (optional)</label>
+    <input type="text" id="mapCode" maxlength="48" placeholder="Leave empty for 20-map BD pool">
+    <div class="row2">
+      <div>
+        <label>RESTART DELAY (s)</label>
+        <input type="number" id="restartDelay" min="0" step="0.5" value="4">
+      </div>
+      <div>
+        <label>MODE</label>
+        <input type="text" value="Continuous · infinite" disabled style="opacity:.7">
+      </div>
+    </div>
+    <p class="status-big" id="controlStatus">IDLE</p>
+    <p class="help" id="modeHint">Pool mode · each ID gets a different map every match</p>
+    <div class="actions">
+      <button class="btn btn-green" onclick="startMatches()">▶ START</button>
+      <button class="btn btn-red" onclick="stopMatches()">■ STOP</button>
+      <button class="btn btn-ghost" onclick="loadPool()">Show 20 maps</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:16px">
+  <div class="panel-h">
+    <div>
+      <h3>Live map play <span class="chip" id="mapChip">0 / 20</span></h3>
+      <p>Starts · finished · currently playing · last UID · last nickname from GetLoginData</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Map ID</th><th>Starts</th><th>Finished</th>
+          <th>Playing</th><th>Last UID</th><th>Last name</th>
+        </tr>
+      </thead>
+      <tbody id="mapBody">
+        <tr><td colspan="7" style="padding:16px;color:#666987">No map activity yet — start a run.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:16px">
+  <div class="panel-h">
+    <div>
+      <h3>Live players</h3>
+      <p>UID · nickname · current map · match # · status · region</p>
+    </div>
+  </div>
+  <div class="table-wrap" style="max-height:300px">
+    <table>
+      <thead>
+        <tr>
+          <th>UID</th><th>Name</th><th>Map</th><th>Match</th><th>Status</th><th>Region</th>
+        </tr>
+      </thead>
+      <tbody id="playerBody">
+        <tr><td colspan="6" style="padding:16px;color:#666987">No live players yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">
+    <div>
+      <h3>Live logs</h3>
+      <p>Server-sent events · full match / UDP trail</p>
+    </div>
+    <button class="btn btn-ghost" onclick="clearLogs()">Clear view</button>
+  </div>
+  <div class="logs" id="logs"><div class="log-line">[SYSTEM] Waiting for logs…</div></div>
+</div>
+
+<footer>Zesty · Craftland BD UDP · Railway ready · no auth</footer>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const API = "/api";
+let eventSource = null;
+let statsTimer = null;
+
+async function api(path, method="GET", body=null){
+  const opt = {method, headers:{}};
+  if(body !== null){
+    opt.headers["Content-Type"] = "application/json";
+    opt.body = JSON.stringify(body);
+  }
+  const r = await fetch(API+path, opt);
+  let data = {};
+  try{ data = await r.json(); }catch{}
+  if(!r.ok) throw new Error(data.error || ("HTTP "+r.status));
+  return data;
+}
+
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.add("hidden"), 3200);
+}
+
+function esc(s){
+  return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function readFile(input){
+  const f = input.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ document.getElementById("accountData").value = r.result; toast("File loaded"); input.value=""; };
+  r.readAsText(f);
+}
+
+async function uploadAccounts(){
+  const raw = document.getElementById("accountData").value.trim();
+  if(!raw){ toast("Paste account JSON first"); return; }
+  let data;
+  try{ data = JSON.parse(raw); }catch(e){ toast("JSON error: "+e.message); return; }
+  if(!Array.isArray(data)) data = [data];
+  const accounts = data.map(x=>({
+    uid: String(x.uid??x.UID??x.id??"").trim(),
+    password: String(x.password??x.PASSWORD??x.pass??"")
+  })).filter(x=>x.uid && x.password);
+  if(!accounts.length){ toast("No valid uid/password rows"); return; }
+  try{
+    const res = await api("/accounts/upload","POST", accounts);
+    toast("Uploaded "+res.count+" accounts");
+    document.getElementById("accountData").value = "";
+    await updateStats();
+  }catch(e){ toast(e.message); }
+}
+
+function clearAccounts(){
+  document.getElementById("accountData").value = "";
+  toast("Cleared");
+}
+
+async function startMatches(){
+  const mapCode = document.getElementById("mapCode").value.trim();
+  const restartDelay = Number(document.getElementById("restartDelay").value);
+  const normalized = mapCode.replace(/^#?FREEFIRE/i,"").split("/")[0].trim();
+  if(normalized && !/^[0-9A-Za-z]{36}$/.test(normalized)){
+    toast("Map must be 36 chars or empty for pool"); return;
+  }
+  if(!Number.isFinite(restartDelay) || restartDelay < 0){
+    toast("Bad restart delay"); return;
+  }
+  try{
+    const body = {restart_delay: restartDelay};
+    if(normalized) body.map_code = mapCode;
+    const res = await api("/matches/start","POST", body);
+    toast(res.mode === "single" ? "Started · single map" : "Started · 20-map rotate");
+    await updateStats();
+  }catch(e){ toast(e.message); }
+}
+
+async function stopMatches(){
+  try{ await api("/matches/stop","POST",{}); toast("Stop requested"); await updateStats(); }
+  catch(e){ toast(e.message); }
+}
+
+async function loadPool(){
+  try{
+    const res = await api("/maps");
+    const lines = (res.maps||[]).join("\n");
+    document.getElementById("accountData").value = lines;
+    toast(res.count+" map IDs loaded in the box (copy if needed)");
+  }catch(e){ toast(e.message); }
+}
+
+async function updateStats(){
+  try{
+    const d = await api("/stats");
+    document.getElementById("sAccounts").textContent = d.accounts||0;
+    document.getElementById("sPlaying").textContent = d.playing||0;
+    document.getElementById("sFinished").textContent = d.finished||0;
+    document.getElementById("sPool").textContent = d.map_pool_size||20;
+    const maps = d.maps||[];
+    document.getElementById("sTouched").textContent = maps.length;
+    document.getElementById("mapChip").textContent = maps.length+" / "+(d.map_pool_size||20);
+
+    const running = !!d.running;
+    const pill = document.getElementById("runPill");
+    pill.classList.toggle("running", running);
+    document.getElementById("runLabel").textContent = running ? "Running" : "Idle";
+    document.getElementById("controlStatus").textContent = running ? "RUNNING" : "IDLE";
+    document.getElementById("controlStatus").style.color = running ? "#4ade80" : "#8b5cf6";
+    document.getElementById("modeHint").textContent =
+      (d.map_code && d.map_code.length===36)
+        ? "Single map · "+d.map_code.slice(0,12)+"…"
+        : "Pool mode · rotate "+(d.map_pool_size||20)+" BD maps per ID";
+
+    const mb = document.getElementById("mapBody");
+    if(!maps.length){
+      mb.innerHTML = '<tr><td colspan="7" style="padding:16px;color:#666987">No map activity yet — start a run.</td></tr>';
+    }else{
+      mb.innerHTML = maps.map((m,i)=>`<tr>
+        <td style="color:#7c80a0">${i+1}</td>
+        <td class="mono">#FREEFIRE${esc(m.map_code||"")}</td>
+        <td>${m.starts||0}</td>
+        <td style="color:#4ade80">${m.finished||0}</td>
+        <td style="color:#38bdf8">${m.playing||0}</td>
+        <td class="mono">${esc(m.last_uid||"-")}</td>
+        <td>${esc(m.last_name||"-")}</td>
+      </tr>`).join("");
+    }
+
+    const players = d.players||[];
+    const pb = document.getElementById("playerBody");
+    if(!players.length){
+      pb.innerHTML = '<tr><td colspan="6" style="padding:16px;color:#666987">No live players yet.</td></tr>';
+    }else{
+      pb.innerHTML = players.map(p=>{
+        const st = p.status||"";
+        let cls = "b-start";
+        if(st==="playing") cls="b-play";
+        else if(st==="finished") cls="b-fin";
+        else if(st==="error"||st==="ended") cls="b-err";
+        const short = (p.map_code||"").slice(0,14)+(p.map_code&&p.map_code.length>14?"…":"");
+        return `<tr>
+          <td class="mono">${esc(p.uid)}</td>
+          <td>${esc(p.nickname||"-")}</td>
+          <td class="mono" title="${esc(p.map_code)}">${esc(short)}</td>
+          <td>${p.match_no||""}</td>
+          <td><span class="badge ${cls}">${esc(st)}</span></td>
+          <td>${esc(p.region||"")}</td>
+        </tr>`;
+      }).join("");
+    }
+  }catch(e){ console.error(e); }
+}
+
+function addLog(msg){
+  const box = document.getElementById("logs");
+  const line = document.createElement("div");
+  line.className = "log-line";
+  line.textContent = msg;
+  box.appendChild(line);
+  while(box.children.length > 2500) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function clearLogs(){ document.getElementById("logs").replaceChildren(); }
+
+async function connectLogs(){
+  if(eventSource){ eventSource.close(); eventSource=null; }
+  try{
+    const hist = await api("/logs/history");
+    clearLogs();
+    (hist.logs||[]).forEach(addLog);
+    eventSource = new EventSource(API+"/logs");
+    eventSource.onmessage = e => addLog(e.data);
+    eventSource.onerror = () => console.warn("SSE interrupted");
+  }catch(e){
+    console.error(e);
+    setTimeout(connectLogs, 5000);
+  }
+}
+
+function boot(){
+  updateStats();
+  statsTimer = setInterval(updateStats, 2000);
+  connectLogs();
+}
+boot();
+</script>
+</body>
+</html>
